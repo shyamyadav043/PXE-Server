@@ -1,0 +1,30 @@
+#!ipxe
+
+set server http://192.168.0.247:8080
+
+:start
+menu CIS PXE Boot Server
+item --gap -- Ubuntu 26.04
+item ubuntu Ubuntu 26.04 - Try or Install
+item ubuntu-safe Ubuntu 26.04 - Safe graphics
+item shell iPXE shell
+item reboot Reboot
+choose --default ubuntu --timeout 10000 selected || goto shell
+goto ${selected}
+
+:ubuntu
+kernel ${server}/ubuntu/casper/vmlinuz initrd=initrd boot=casper ip=dhcp iso-url=${server}/ubuntu-26.04.iso cloud-config-url=/dev/null ---
+initrd ${server}/ubuntu/casper/initrd
+boot
+
+:ubuntu-safe
+kernel ${server}/ubuntu/casper/vmlinuz initrd=initrd boot=casper ip=dhcp iso-url=${server}/ubuntu-26.04.iso cloud-config-url=/dev/null nomodeset ---
+initrd ${server}/ubuntu/casper/initrd
+boot
+
+:shell
+shell
+goto start
+
+:reboot
+reboot
